@@ -43,6 +43,6 @@ int viewMasterPatientRecord();
 int getLastPID(patient *p);
 int writeToMasterPatientRecord(patient *p);
 int writeToWardFiles(patient *p);
-int deleteDetail(int userEnteredWardNo, char *userEnteredMobileNo);
+void deletePatientByMobileAndWard(const char *mobileToDelete, int wardToDelete);
 void searchPatientByMobileAndWard(const char *mobileToSearch, int wardToSearch);
 #endif

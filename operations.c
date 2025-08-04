@@ -196,65 +196,67 @@ int writeToWardFiles(patient *p)
     return 1;
 }
 
-int deleteDetail(int userEnteredWardNo, char *userEnteredMobileNo){
-    char filename[20];
-     if (userEnteredWardNo == 1){
-        filePointer = fopen(FILE_1, "r");
-        strcpy(filename, FILE_1);
-     }
-    else{
-        filePointer = fopen(FILE_2, "r");
-        strcpy(filename, FILE_2);
-    }
-    if (!filePointer)
-    {
-        printf("Error opening the Ward %d file for deleting.\n", filename);
-        return 0;
-    }
-     FILE *temp = fopen("temp.txt", "w");
-        if (temp == NULL) {
-        printf("Could not create temp file.\n");
-        fclose(filePointer);
-        return 0;
-    }
-    char line[20];
-    int found = 0;
-    int skipBlock = 0;
-    char currentBlock[8][20];
-    int lineCount = 0;
+void deletePatientByMobileAndWard(const char *mobileToDelete, int wardToDelete) {
+    char filename[32];
+    snprintf(filename, sizeof(filename), "ward_%d.txt", wardToDelete);
 
-    while (fgets(line, sizeof(line), filePointer)) {
-        strcpy(currentBlock[lineCount++], line);
-        if (lineCount == 8) {
-            char mobileInRecord[20] = "";
-            int wardInRecord = -1;
+    FILE *src = fopen(filename, "r");
+    if (!src) {
+        printf("Ward file not found: %s\n", filename);
+        return;
+    }
 
-            sscanf(currentBlock[4], "Mobile: %s", mobileInRecord);
-            sscanf(currentBlock[6], "Ward: %d", &wardInRecord);
+    FILE *temp = fopen("temp.txt", "w");
+    if (!temp) {
+        printf("Unable to create temporary file.\n");
+        fclose(src);
+        return;
+    }
 
-            if (strcmp(mobileInRecord, userEnteredMobileNo) == 0 && wardInRecord == userEnteredWardNo) {
-                found = 1;
-            } else {
-                for (int i = 0; i < 8; i++) {
-                    fputs(currentBlock[i], temp);
-                }
+    char line[256];
+    char record[2048] = "";
+    int isMatchingRecord = 0;
+    int recordFound = 0;
+
+    while (fgets(line, sizeof(line), src)) {
+        strcat(record, line);
+
+        if (strncmp(line, "Mobile:", 7) == 0) {
+            char mobile[20];
+            sscanf(line + 7, "%s", mobile);
+            if (strcmp(mobile, mobileToDelete) == 0) {
+                isMatchingRecord |= 1;
             }
-            lineCount = 0;
+        }
+
+        if (strncmp(line, "Ward:", 5) == 0) {
+            int ward;
+            sscanf(line + 5, "%d", &ward);
+            if (ward == wardToDelete) {
+                isMatchingRecord |= 2;
+            }
+        }
+        if (strcmp(line, "\n") == 0 || feof(src)) {
+            if (isMatchingRecord == 3) {
+                recordFound = 1;
+            } else {
+                fputs(record, temp);
+            }
+            record[0] = '\0';
+            isMatchingRecord = 0;
         }
     }
 
-    fclose(filePointer);
+    fclose(src);
     fclose(temp);
 
-    if (found) {
+    if (recordFound) {
         remove(filename);
         rename("temp.txt", filename);
-        printf("Record with Mobile: %s and Ward: %d has been deleted.\n", userEnteredMobileNo, userEnteredWardNo);
-        return 1;
+        printf("Record deleted successfully.\n");
     } else {
         remove("temp.txt");
-        printf("No matching record found for Mobile: %s and Ward: %d.\n", userEnteredMobileNo, userEnteredWardNo);
-        return 0;
+        printf("No matching record found for Mobile: %s and Ward: %d.\n", mobileToDelete, wardToDelete);
     }
 }
 
@@ -285,7 +287,7 @@ void searchPatientByMobileAndWard(const char *mobileToSearch, int wardToSearch) 
             if (wardLine) sscanf(wardLine + 5, "%d", &ward);
 
             if (strcmp(mobile, mobileToSearch) == 0 && ward == wardToSearch) {
-                printf("\n--- Patient Details Found ---\n%s", recordBuffer);
+                printf("\nPatient Details Found\n%s", recordBuffer);
                 found = 1;
                 break;
             }
@@ -383,8 +385,7 @@ int deletePatient()
     scanf("%d", &userEnteredWardNo);
     printf("Enter the mobile no to delete the details: ");
     scanf(" %[^\n]", userEnteredMobileNo);
-    if(deleteDetail(userEnteredWardNo, userEnteredMobileNo) == 0)
-        return 0;
+    deletePatientByMobileAndWard(userEnteredMobileNo, userEnteredWardNo);
     return 1;
 }
 
