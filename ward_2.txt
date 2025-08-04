@@ -1,0 +1,18 @@
+Patient ID: 1
+Name: gowtham
+Age: 25
+Gender: male
+Mobile: 9898975621
+Admission Date: 03-08-2025
+Ward: 2
+Diagnosis: cancer
+
+Patient ID: 2
+Name: yogeshwaran
+Age: 24
+Gender: male
+Mobile: 6382701430
+Admission Date: 03-08-2025
+Ward: 2
+Diagnosis: cancer
+

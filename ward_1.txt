@@ -1,0 +1,27 @@
+Patient ID: 1
+Name: yogeshwaran
+Age: 24
+Gender: male
+Mobile: 6382701430
+Admission Date: 03-08-2025
+Ward: 1
+Diagnosis: cardiac arrest
+
+Patient ID: 2
+Name: jegadeesh
+Age: 56
+Gender: male
+Mobile: 9361137242
+Admission Date: 03-08-2025
+Ward: 1
+Diagnosis: cardiac arrest
+
+Patient ID: 3
+Name: ramesh
+Age: 25
+Gender: male
+Mobile: 9876543210
+Admission Date: 05-10-2025
+Ward: 1
+Diagnosis: respiration issue
+
